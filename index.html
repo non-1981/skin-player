@@ -292,17 +292,37 @@
       .volume-row svg { width: 18px; height: 18px; flex: 0 0 auto; }
       .volume-row input[type="range"] { flex: 1; accent-color: var(--orange); min-height: 28px; }
 
-      /* ---------- cassette skin (full-bleed skeleton shell) ---------- */
+      /* ---------- cassette skin (landscape-first skeleton shell) ---------- */
       #skin-cassette { padding: 0; }
-      .deck { width: 100%; height: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; padding: 6px 6px 10px; }
+      .deck { width: 100%; height: 100%; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; padding: 8px 10px 10px; }
+
+      /* portrait only: rotate guide */
+      .rotate-hint { display: none; }
+      @media (orientation: portrait) {
+        .rotate-hint {
+          display: flex; align-items: center; justify-content: center; gap: 11px;
+          margin: 0 auto 10px; padding: 9px 16px; border-radius: 999px; max-width: 100%;
+          background: rgba(255, 125, 31, 0.10); border: 1px solid rgba(255, 125, 31, 0.38);
+          color: #ffd9b8; font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em;
+        }
+        .rotate-hint svg { width: 19px; height: 19px; flex: 0 0 auto; color: var(--orange2); animation: hintTilt 2.6s ease-in-out infinite; }
+        .rotate-hint small { display: block; font-size: 10.5px; font-weight: 600; color: var(--dim); margin-top: 1px; }
+      }
+      @keyframes hintTilt { 0%, 52%, 100% { transform: rotate(0deg); } 72%, 88% { transform: rotate(90deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .rotate-hint svg { animation: none; transform: rotate(90deg); }
+      }
+
+      .cassette-wrap { position: relative; width: 100%; }
       .cassette {
-        position: relative; flex: 1; min-height: 0; width: 100%; border-radius: 14px;
+        position: relative; width: 100%; aspect-ratio: 100 / 64; border-radius: 14px;
         background:
+          repeating-linear-gradient(0deg, rgba(255,255,255,0.022) 0 1px, transparent 1px 34px),
           repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 2px, transparent 2px 26px),
-          linear-gradient(155deg, rgba(66,66,96,0.55), rgba(19,19,32,0.90) 45%, rgba(8,8,16,0.96));
+          linear-gradient(155deg, rgba(70,70,104,0.55), rgba(19,19,32,0.90) 45%, rgba(8,8,16,0.96));
         border: 1px solid rgba(255,255,255,0.16);
         box-shadow: 0 26px 60px rgba(0,0,0,0.7), 0 0 60px rgba(61,139,255,0.10), inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -18px 34px rgba(0,0,0,0.55);
-        padding: 18px 16px 14px;
+        padding: 12px 14px 10px;
         display: flex; flex-direction: column; overflow: hidden;
       }
       .cassette::before {
@@ -319,21 +339,21 @@
       .gear.g1 { width: 78px; height: 78px; left: -22px; bottom: 15%; }
       .gear.g2 { width: 54px; height: 54px; right: -16px; top: 33%; border-color: rgba(200,200,220,0.20); background: radial-gradient(circle, rgba(0,0,0,0.30) 0 32%, rgba(200,200,220,0.08) 36% 58%, rgba(0,0,0,0.32) 64%); }
       .post { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f4f6ff, #8f8cae 60%, #3c3a52); box-shadow: 0 1px 4px rgba(0,0,0,0.6); }
-      .post.p1 { left: 15px; top: 47%; } .post.p2 { right: 15px; top: 47%; }
-      .post.p3 { left: 15px; bottom: 11%; } .post.p4 { right: 15px; bottom: 11%; }
-      .screw { position: absolute; z-index: 5; width: 16px; height: 16px; border-radius: 50%;
+      .post.p1 { left: 12px; top: 55%; } .post.p2 { right: 12px; top: 55%; }
+      .post.p3 { left: 12px; bottom: 7%; } .post.p4 { right: 12px; bottom: 7%; }
+      .screw { position: absolute; z-index: 5; width: 19px; height: 19px; border-radius: 50%;
         background: radial-gradient(circle at 35% 30%, #ffedb5, #d4a017 52%, #8a5f0c 82%, #5e4006);
         box-shadow: inset 0 -1px 2px rgba(0,0,0,0.55), inset 0 1px 1px rgba(255,255,255,0.65), 0 1px 3px rgba(0,0,0,0.6); }
       .screw::before, .screw::after { content: ""; position: absolute; left: 50%; top: 50%; background: rgba(46,32,2,0.85); border-radius: 2px; }
       .screw::before { width: 11px; height: 2px; transform: translate(-50%, -50%) rotate(38deg); }
       .screw::after { width: 2px; height: 11px; transform: translate(-50%, -50%) rotate(38deg); }
-      .screw.tl { top: 10px; left: 10px; } .screw.tr { top: 10px; right: 10px; }
-      .screw.bl { bottom: 10px; left: 10px; } .screw.br { bottom: 10px; right: 10px; }
+      .screw.tl { top: 9px; left: 9px; } .screw.tr { top: 9px; right: 9px; }
+      .screw.bl { bottom: 9px; left: 9px; } .screw.br { bottom: 9px; right: 9px; }
       .cassette-label {
         position: relative; z-index: 2; border-radius: 10px; overflow: hidden;
         background: linear-gradient(180deg, rgba(17,17,29,0.88), rgba(10,10,18,0.94));
         border: 1px solid rgba(212,175,55,0.28);
-        color: var(--text); padding: 13px 14px 11px;
+        color: var(--text); padding: 9px 12px 8px;
         box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
       }
       .cassette-label::before {
@@ -346,19 +366,20 @@
         background: linear-gradient(180deg, #e9c766, #b8860b); border-radius: 4px; padding: 3px 7px;
       }
       .label-brand { font-size: 10px; font-weight: 800; letter-spacing: 0.3em; color: #c9a86a; }
+      .label-main { display: flex; align-items: baseline; gap: 12px; margin-top: 5px; }
       .label-title {
-        font-family: "Yomogi", cursive; font-size: clamp(20px, 5.8vw, 28px); line-height: 1.25;
-        margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f6f1de;
+        font-family: "Yomogi", cursive; font-size: clamp(18px, 4.8vw, 26px); line-height: 1.25;
+        flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f6f1de;
       }
       .label-artist {
-        font-family: "Yomogi", cursive; font-size: clamp(14px, 4.2vw, 19px); color: #a09cc0;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        font-family: "Yomogi", cursive; font-size: clamp(12.5px, 3.4vw, 17px); color: #a09cc0;
+        flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
       .window {
-        position: relative; z-index: 2; flex: 1; min-height: 0; margin-top: 12px;
+        position: relative; z-index: 2; flex: 1; min-height: 0; margin-top: 10px;
         background: linear-gradient(180deg, rgba(9,9,15,0.92), rgba(4,4,9,0.96));
         border: 1px solid rgba(255,255,255,0.09); border-radius: 12px;
-        padding: 14px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+        padding: 8px 14px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px;
         box-shadow: inset 0 3px 18px rgba(0,0,0,0.9), inset 0 0 0 1px rgba(0,0,0,0.6);
         overflow: hidden;
       }
@@ -366,27 +387,47 @@
         content: ""; position: absolute; inset: 0; pointer-events: none;
         background: linear-gradient(100deg, rgba(255,255,255,0.07), transparent 42%);
       }
-      .window::after {
-        content: ""; position: absolute; left: 10px; right: 10px; bottom: 8px; height: 1px;
-        background: linear-gradient(90deg, transparent, rgba(212,175,55,0.35), transparent);
+      .window-bridge {
+        flex: 1 1 auto; min-width: 22px; max-width: 130px; height: 60%; border-radius: 6px;
+        background:
+          repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 3px, transparent 3px 9px),
+          linear-gradient(180deg, #17171f, #0a0a10);
+        border: 1px solid rgba(255,255,255,0.07);
+        box-shadow: inset 0 2px 10px rgba(0,0,0,0.8);
       }
-      .reel { height: 41%; aspect-ratio: 1; width: auto; max-width: 82%; flex: 0 1 auto; min-height: 0; }
-      .reel .tape-pack { fill: #20150c; stroke: #0a0603; stroke-width: 1; }
+      .tape-path {
+        position: absolute; left: 13%; right: 13%; bottom: 6%; height: 3px; border-radius: 99px;
+        background: linear-gradient(90deg, #150d06, #43301b 50%, #150d06);
+      }
+      .guide { position: absolute; bottom: 4.5%; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f4f6ff, #8f8cae 60%, #3c3a52); box-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+      .guide.gl { left: 9%; } .guide.gr { right: 9%; }
+      .reel { height: 96%; aspect-ratio: 1; width: auto; max-width: 45%; flex: 0 1 auto; min-height: 0; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.55)); }
+      .reel .tape-pack { stroke: #050302; stroke-width: 1; }
       .reel .spoke { stroke: #4a3603; stroke-width: 6; stroke-linecap: round; }
       .reel .axle { fill: #1c1503; stroke: #e9c766; stroke-width: 1; }
       .rotor { transform-box: view-box; transform-origin: center; animation: spin 2.6s linear infinite; animation-play-state: paused; }
       body.is-playing .rotor { animation-play-state: running; }
-      .tape-band { width: 5px; flex: 1 1 10px; min-height: 8px; border-radius: 99px; background: linear-gradient(90deg, #17100a, #3a2a1a 50%, #17100a); box-shadow: 1px 0 0 rgba(255,255,255,0.05); }
-      .counter-row { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding: 0 2px; }
-      .counter-label { font-size: 9.5px; font-weight: 800; letter-spacing: 0.3em; color: #c9a86a; }
-      .shell-note { font-size: 9px; font-weight: 700; letter-spacing: 0.28em; color: var(--faint); }
-      .counter {
-        font-family: ui-monospace, "Courier New", monospace; font-size: 15px; font-weight: 700;
-        background: #0a0a12; color: var(--orange2); border: 1px solid rgba(212,175,55,0.30); border-radius: 5px; padding: 2px 9px; letter-spacing: 0.32em;
+      .cassette-head {
+        position: relative; z-index: 2; margin-top: 10px;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 7px 16px; border-radius: 6px;
+        background: linear-gradient(180deg, rgba(26,26,42,0.85), rgba(8,8,14,0.94));
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), inset 0 -8px 14px rgba(0,0,0,0.5);
+        clip-path: polygon(2.2% 0, 97.8% 0, 100% 100%, 0 100%);
       }
-      .deck > .progress { width: auto; margin: 12px 12px 0; }
-      .deck > .times { width: auto; margin: -3px 12px 0; }
-      .deck-buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; width: auto; margin: 10px 6px 0; }
+      .head-holes { display: flex; gap: 16px; }
+      .head-holes i { width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 42% 38%, #000 0 52%, #26262f 76%, #45402a 100%); box-shadow: inset 0 2px 4px rgba(0,0,0,0.9), 0 0 0 1px rgba(212,175,55,0.16); }
+      .shell-note { font-size: 9px; font-weight: 700; letter-spacing: 0.28em; color: var(--faint); }
+      .cassette-ui { position: relative; z-index: 6; margin-top: 10px; }
+      .progress-row { display: flex; align-items: center; gap: 10px; }
+      .progress-row .progress { flex: 1; margin: 0; height: 22px; }
+      .t-time { font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; min-width: 31px; }
+      .t-time.t-dur { text-align: right; }
+      .counter {
+        font-family: ui-monospace, "Courier New", monospace; font-size: 13px; font-weight: 700;
+        background: #0a0a12; color: var(--orange2); border: 1px solid rgba(212,175,55,0.30); border-radius: 5px; padding: 2px 8px; letter-spacing: 0.24em;
+      }
+      .deck-buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-top: 8px; }
       .deck-btn {
         border-radius: 10px; padding: 9px 2px 7px; min-height: 52px;
         background: linear-gradient(180deg, #2b2b47, #17172a);
@@ -398,6 +439,29 @@
       .deck-btn:active { transform: translateY(2px); border-bottom-width: 1px; }
       .deck-btn.lit { color: var(--orange2); box-shadow: 0 0 16px rgba(255,125,31,0.35); border-color: rgba(255,125,31,0.55); }
       .deck-btn.lit .cap { color: var(--orange2); }
+
+      /* landscape: the cassette fills the stage, controls float over its base */
+      @media (orientation: landscape) {
+        .deck { align-items: center; padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+        .cassette-wrap { height: 100%; width: auto; aspect-ratio: 100 / 64; max-width: 100%; }
+        .cassette { position: absolute; inset: 0; width: auto; height: auto; aspect-ratio: auto; padding-bottom: 104px; }
+        /* landscape keeps the head trapezoid + holes visible at the cassette's base;
+           the control overlay sits in the reserved strip below it, never over it */
+        .cassette-head { display: flex; margin-top: 6px; padding-top: 5px; padding-bottom: 5px; }
+        .cassette-head .head-holes i { width: 11px; height: 11px; }
+        .cassette-ui {
+          position: absolute; left: 34px; right: 34px; bottom: 8px; margin: 0;
+          background: rgba(7,7,14,0.58); border: 1px solid rgba(255,255,255,0.10); border-radius: 12px;
+          padding: 7px 12px 8px; backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px);
+          box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+        }
+        .cassette-ui .deck-buttons { margin-top: 5px; }
+        .cassette-ui .deck-btn { min-height: 38px; padding: 5px 2px 4px; background: linear-gradient(180deg, rgba(52,52,82,0.72), rgba(20,20,36,0.78)); }
+        .cassette-ui .deck-btn .glyph { font-size: 13px; }
+        body.skin-is-cassette .player-top { padding-top: 6px; }
+        body.skin-is-cassette .player-top .icon-btn { width: 34px; height: 34px; }
+        body.skin-is-cassette #tabbar { height: calc(48px + env(safe-area-inset-bottom)); }
+      }
 
       /* ---------- list screens ---------- */
       .list-screen { padding: max(18px, env(safe-area-inset-top)) 16px 26px; max-width: 640px; margin: 0 auto; width: 100%; }
@@ -645,6 +709,11 @@
             <!-- CASSETTE SKIN -->
             <div class="skin" id="skin-cassette">
               <div class="deck">
+                <div class="rotate-hint" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.6 18.6h2.8"/></svg>
+                  <span>横向きにしてな<small>カセットが画面いっぱいに広がるで</small></span>
+                </div>
+                <div class="cassette-wrap">
                 <div class="cassette">
                   <div class="mech" aria-hidden="true">
                     <span class="gear g1"></span><span class="gear g2"></span>
@@ -658,8 +727,10 @@
                       <span class="side-badge">SIDE A</span>
                       <span class="label-brand">NON CHROME 90</span>
                     </div>
-                    <div class="label-title" data-title>曲が流れていません</div>
-                    <div class="label-artist" data-artist>Spotifyで再生を始めると表示されます</div>
+                    <div class="label-main">
+                      <div class="label-title" data-title>曲が流れていません</div>
+                      <div class="label-artist" data-artist>Spotifyで再生を始めると表示されます</div>
+                    </div>
                   </div>
                   <div class="window">
                     <svg class="reel" viewBox="0 0 100 100" aria-hidden="true">
@@ -670,17 +741,26 @@
                           <stop offset="78%" stop-color="#a87b12" />
                           <stop offset="100%" stop-color="#7c580a" />
                         </radialGradient>
+                        <radialGradient id="tapegrad-l" cx="50%" cy="50%" r="50%">
+                          <stop offset="0%" stop-color="#412a15" />
+                          <stop offset="34%" stop-color="#33200f" />
+                          <stop offset="52%" stop-color="#2a190b" />
+                          <stop offset="70%" stop-color="#33200f" />
+                          <stop offset="86%" stop-color="#241608" />
+                          <stop offset="100%" stop-color="#170d05" />
+                        </radialGradient>
                       </defs>
-                      <circle class="tape-pack" id="pack-l" cx="50" cy="50" r="42"></circle>
+                      <circle class="tape-pack" id="pack-l" cx="50" cy="50" r="42" fill="url(#tapegrad-l)"></circle>
                       <g class="rotor" id="rotor-l">
                         <circle cx="50" cy="50" r="17" fill="url(#goldhub-l)"></circle>
                         <line class="spoke" x1="50" y1="50" x2="50" y2="35"></line>
                         <line class="spoke" x1="50" y1="50" x2="63" y2="57.5"></line>
                         <line class="spoke" x1="50" y1="50" x2="37" y2="57.5"></line>
                       </g>
+                      <circle cx="50" cy="50" r="18.6" fill="none" stroke="rgba(212,175,55,0.35)" stroke-width="1"></circle>
                       <circle class="axle" cx="50" cy="50" r="4.5"></circle>
                     </svg>
-                    <div class="tape-band"></div>
+                    <div class="window-bridge" aria-hidden="true"></div>
                     <svg class="reel" viewBox="0 0 100 100" aria-hidden="true">
                       <defs>
                         <radialGradient id="goldhub-r" cx="35%" cy="30%" r="85%">
@@ -689,34 +769,53 @@
                           <stop offset="78%" stop-color="#a87b12" />
                           <stop offset="100%" stop-color="#7c580a" />
                         </radialGradient>
+                        <radialGradient id="tapegrad-r" cx="50%" cy="50%" r="50%">
+                          <stop offset="0%" stop-color="#412a15" />
+                          <stop offset="34%" stop-color="#33200f" />
+                          <stop offset="52%" stop-color="#2a190b" />
+                          <stop offset="70%" stop-color="#33200f" />
+                          <stop offset="86%" stop-color="#241608" />
+                          <stop offset="100%" stop-color="#170d05" />
+                        </radialGradient>
                       </defs>
-                      <circle class="tape-pack" id="pack-r" cx="50" cy="50" r="20"></circle>
+                      <circle class="tape-pack" id="pack-r" cx="50" cy="50" r="20" fill="url(#tapegrad-r)"></circle>
                       <g class="rotor" id="rotor-r">
                         <circle cx="50" cy="50" r="17" fill="url(#goldhub-r)"></circle>
                         <line class="spoke" x1="50" y1="50" x2="50" y2="35"></line>
                         <line class="spoke" x1="50" y1="50" x2="63" y2="57.5"></line>
                         <line class="spoke" x1="50" y1="50" x2="37" y2="57.5"></line>
                       </g>
+                      <circle cx="50" cy="50" r="18.6" fill="none" stroke="rgba(212,175,55,0.35)" stroke-width="1"></circle>
                       <circle class="axle" cx="50" cy="50" r="4.5"></circle>
                     </svg>
+                    <div class="tape-path" aria-hidden="true"></div>
+                    <span class="guide gl" aria-hidden="true"></span>
+                    <span class="guide gr" aria-hidden="true"></span>
                   </div>
-                  <div class="counter-row">
-                    <span class="counter-label">COUNTER</span>
+                  <div class="cassette-head" aria-hidden="true">
                     <span class="shell-note">CrO2 · 90 MIN</span>
-                    <span class="counter" id="tape-counter">000</span>
+                    <span class="head-holes"><i></i><i></i><i></i></span>
+                    <span class="shell-note">TYPE II</span>
                   </div>
                 </div>
-                <div class="progress" data-progress>
-                  <div class="progress-fill"></div>
-                  <div class="progress-knob"></div>
+                <div class="cassette-ui">
+                  <div class="progress-row">
+                    <span class="t-time" data-cur>0:00</span>
+                    <div class="progress" data-progress>
+                      <div class="progress-fill"></div>
+                      <div class="progress-knob"></div>
+                    </div>
+                    <span class="counter" id="tape-counter">000</span>
+                    <span class="t-time t-dur" data-dur>0:00</span>
+                  </div>
+                  <div class="deck-buttons">
+                    <button class="deck-btn" id="c-prev" type="button"><span class="glyph">◂◂</span><span class="cap">REW</span></button>
+                    <button class="deck-btn" id="c-play" type="button"><span class="glyph">▶</span><span class="cap">PLAY</span></button>
+                    <button class="deck-btn" id="c-pause" type="button"><span class="glyph">❚❚</span><span class="cap">PAUSE</span></button>
+                    <button class="deck-btn" id="c-stop" type="button"><span class="glyph">■</span><span class="cap">STOP</span></button>
+                    <button class="deck-btn" id="c-next" type="button"><span class="glyph">▸▸</span><span class="cap">FF</span></button>
+                  </div>
                 </div>
-                <div class="times"><span data-cur>0:00</span><span data-dur>0:00</span></div>
-                <div class="deck-buttons">
-                  <button class="deck-btn" id="c-prev" type="button"><span class="glyph">◂◂</span><span class="cap">REW</span></button>
-                  <button class="deck-btn" id="c-play" type="button"><span class="glyph">▶</span><span class="cap">PLAY</span></button>
-                  <button class="deck-btn" id="c-pause" type="button"><span class="glyph">❚❚</span><span class="cap">PAUSE</span></button>
-                  <button class="deck-btn" id="c-stop" type="button"><span class="glyph">■</span><span class="cap">STOP</span></button>
-                  <button class="deck-btn" id="c-next" type="button"><span class="glyph">▸▸</span><span class="cap">FF</span></button>
                 </div>
               </div>
             </div>
@@ -1230,6 +1329,7 @@
           el.classList.toggle('active', active);
           if (active) el.classList.toggle('from-left', dir < 0);
         });
+        document.body.classList.toggle('skin-is-cassette', skinIndex === 1);
         $('skin-name').textContent = skins[skinIndex].name;
         $('dot-0').classList.toggle('active', skinIndex === 0);
         $('dot-1').classList.toggle('active', skinIndex === 1);
