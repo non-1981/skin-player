@@ -1,4 +1,1550 @@
-<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>skin-player</title></head><body>placeholder</body></html>
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Spotifyスキンプレイヤー</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Yomogi&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #06060e;
+        --bg2: #0c0c1a;
+        --panel: #121222;
+        --panel2: #181830;
+        --line: rgba(255, 255, 255, 0.09);
+        --text: #f3f2fa;
+        --dim: #a09cc0;
+        --faint: #6d6a8f;
+        --purple: #7c5cff;
+        --blue: #3d8bff;
+        --orange: #ff7d1f;
+        --orange2: #ffa53d;
+        --danger: #ff5d73;
+        --tabbar-h: 64px;
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", system-ui, sans-serif;
+        overflow: hidden;
+      }
+      button, [role="button"], select, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+      img { display: block; }
+      [hidden] { display: none !important; }
 
+      /* ---------- background glow ---------- */
+      .bg-glow {
+        position: fixed; inset: 0; pointer-events: none; z-index: 0;
+        background:
+          radial-gradient(60% 42% at 12% -4%, rgba(124, 92, 255, 0.34), transparent 65%),
+          radial-gradient(55% 40% at 95% 8%, rgba(61, 139, 255, 0.26), transparent 65%),
+          radial-gradient(70% 46% at 50% 112%, rgba(255, 125, 31, 0.16), transparent 65%),
+          linear-gradient(180deg, #07070f, #06060e);
+      }
 
+      /* ---------- setup / login ---------- */
+      #view-setup {
+        position: relative; z-index: 1;
+        height: 100dvh; overflow-y: auto;
+        display: flex; flex-direction: column; align-items: center;
+        padding: max(28px, env(safe-area-inset-top)) 20px 40px;
+      }
+      .setup-inner { width: 100%; max-width: 460px; margin: auto 0; }
+      .setup-kicker { font-size: 12px; letter-spacing: 0.22em; color: var(--orange2); font-weight: 700; }
+      .setup-title { font-size: 30px; font-weight: 800; line-height: 1.25; margin: 10px 0 8px; }
+      .setup-lead { color: var(--dim); font-size: 14px; line-height: 1.8; margin: 0 0 22px; }
+      .setup-card {
+        background: rgba(18, 18, 34, 0.82); border: 1px solid var(--line);
+        border-radius: 18px; padding: 18px; margin-bottom: 14px;
+      }
+      .setup-step { display: flex; gap: 12px; margin-bottom: 16px; }
+      .setup-step:last-child { margin-bottom: 0; }
+      .step-num {
+        flex: 0 0 26px; height: 26px; border-radius: 50%;
+        background: linear-gradient(135deg, var(--purple), var(--blue));
+        display: flex; align-items: center; justify-content: center;
+        font-size: 13px; font-weight: 800; margin-top: 2px;
+      }
+      .step-body { flex: 1; min-width: 0; }
+      .step-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+      .step-desc { font-size: 12.5px; color: var(--dim); line-height: 1.7; }
+      .uri-box {
+        margin-top: 8px; background: #05050c; border: 1px solid var(--line); border-radius: 10px;
+        padding: 10px 12px; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 11.5px; word-break: break-all; line-height: 1.6; color: #c9c4ff;
+      }
+      .row-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 700;
+        border: 1px solid var(--line); background: var(--panel2); color: var(--text);
+        text-decoration: none; min-height: 44px;
+      }
+      .btn:active { transform: scale(0.97); }
+      .btn-primary {
+        background: linear-gradient(135deg, var(--orange), #ff9a3d);
+        border: none; color: #1c0e02;
+        box-shadow: 0 8px 26px rgba(255, 125, 31, 0.35);
+      }
+      .btn-spotify {
+        background: #1db954; border: none; color: #04150a; width: 100%;
+        font-size: 16px; padding: 14px; box-shadow: 0 10px 30px rgba(29, 185, 84, 0.3);
+      }
+      .btn-ghost { background: transparent; }
+      .field-label { font-size: 12px; font-weight: 700; color: var(--dim); letter-spacing: 0.06em; margin-bottom: 6px; display: block; }
+      .text-input {
+        width: 100%; background: #05050c; border: 1px solid var(--line); border-radius: 12px;
+        color: var(--text); padding: 12px 14px; font-size: 14px; outline: none;
+      }
+      .text-input:focus { border-color: var(--purple); }
+      .setup-note { font-size: 11.5px; color: var(--faint); line-height: 1.7; margin-top: 12px; }
+      .login-mark {
+        width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 18px;
+        background: conic-gradient(from 210deg, var(--purple), var(--blue), var(--orange), var(--purple));
+        display: flex; align-items: center; justify-content: center;
+      }
+      .login-mark::after { content: ""; width: 30px; height: 30px; border-radius: 50%; background: var(--bg); border: 3px solid rgba(255,255,255,0.85); }
+      .center { text-align: center; }
+      .auth-error {
+        background: rgba(255, 93, 115, 0.10); border: 1px solid rgba(255, 93, 115, 0.45);
+        border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+      }
+      .auth-error-title { font-size: 13px; font-weight: 800; color: #ffb3bd; margin-bottom: 6px; }
+      .auth-error-code {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; font-weight: 700;
+        color: #ffd7dc; word-break: break-all; line-height: 1.6;
+      }
+      .auth-error-desc {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px;
+        color: #f0aab4; word-break: break-all; line-height: 1.7; margin-top: 4px; white-space: pre-wrap;
+      }
+
+      /* ---------- main layout ---------- */
+      #view-main { position: relative; z-index: 1; height: 100dvh; display: flex; flex-direction: column; }
+      #screens { flex: 1; position: relative; min-height: 0; }
+      .screen { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; }
+      .screen-player { overflow: hidden; display: flex; flex-direction: column; }
+
+      #tabbar {
+        flex: 0 0 auto; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+        padding-bottom: env(safe-area-inset-bottom);
+        background: rgba(8, 8, 16, 0.92); backdrop-filter: blur(14px);
+        border-top: 1px solid var(--line);
+        display: grid; grid-template-columns: repeat(4, 1fr);
+      }
+      .tab-btn {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        color: var(--faint); font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; min-height: 44px;
+      }
+      .tab-btn svg { width: 23px; height: 23px; }
+      .tab-btn.active { color: var(--orange2); }
+
+      /* ---------- player chrome ---------- */
+      .player-top {
+        flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+        padding: max(12px, env(safe-area-inset-top)) 16px 4px;
+      }
+      .skin-id { display: flex; flex-direction: column; gap: 5px; }
+      .skin-name { font-size: 11px; font-weight: 800; letter-spacing: 0.24em; color: var(--dim); }
+      .dots { display: flex; gap: 6px; }
+      .dot { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; padding: 0; min-height: 22px; }
+      .dot::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.25); transition: all .25s; }
+      .dot.active::after { background: var(--orange); width: 20px; border-radius: 4px; }
+      .player-tools { display: flex; gap: 6px; }
+      .icon-btn {
+        width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        background: rgba(255,255,255,0.06); border: 1px solid var(--line); color: var(--text);
+      }
+      .icon-btn svg { width: 20px; height: 20px; }
+      .icon-btn:active { transform: scale(0.93); }
+
+      .device-notice {
+        margin: 8px 16px 0; padding: 10px 14px; border-radius: 12px;
+        background: rgba(255, 125, 31, 0.12); border: 1px solid rgba(255, 125, 31, 0.35);
+        font-size: 12.5px; line-height: 1.6; color: #ffd9b8;
+        display: flex; gap: 10px; align-items: center; justify-content: space-between;
+      }
+      .device-notice button { color: var(--orange2); font-weight: 800; font-size: 12.5px; white-space: nowrap; padding: 6px 4px; }
+
+      #stage { flex: 1; position: relative; min-height: 0; touch-action: pan-y; overflow: hidden; }
+      .skin {
+        position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain;
+        display: none; flex-direction: column; align-items: center; justify-content: center;
+        padding: 10px 18px 14px;
+      }
+      .skin.active { display: flex; animation: skinIn .38s ease; }
+      .skin.active.from-left { animation-name: skinInL; }
+      @keyframes skinIn { from { opacity: 0; transform: translateX(30px) scale(0.985); } to { opacity: 1; transform: translateX(0) scale(1); } }
+      @keyframes skinInL { from { opacity: 0; transform: translateX(-30px) scale(0.985); } to { opacity: 1; transform: translateX(0) scale(1); } }
+
+      /* ---------- vinyl skin ---------- */
+      .turntable { width: 100%; max-width: 430px; display: flex; flex-direction: column; align-items: center; }
+      .platter-wrap { position: relative; width: min(76vw, 330px); aspect-ratio: 1; margin-top: 4px; }
+      .platter {
+        position: absolute; inset: 0; border-radius: 50%;
+        background: radial-gradient(circle, #1a1a26 58%, #23233a 72%, #10101c 100%);
+        box-shadow: 0 24px 60px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.06), 0 0 70px rgba(124,92,255,0.20);
+      }
+      .disc {
+        position: absolute; inset: 4.5%; border-radius: 50%;
+        background: repeating-radial-gradient(circle, #0b0b0d 0px, #0b0b0d 2px, #1b1b1f 2px, #1b1b1f 4px);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05), inset 0 0 44px rgba(0,0,0,0.8);
+        animation: spin 14s linear infinite; animation-play-state: paused;
+      }
+      body.is-playing .disc { animation-play-state: running; }
+      .disc::before {
+        content: ""; position: absolute; inset: 0; border-radius: 50%;
+        background: conic-gradient(from 40deg, transparent 0deg, rgba(255,255,255,0.07) 18deg, transparent 42deg, transparent 180deg, rgba(124,92,255,0.10) 205deg, transparent 232deg);
+      }
+      .disc-art {
+        position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1;
+        transform: translate(-50%, -50%); border-radius: 50%; object-fit: cover;
+        border: 2px solid rgba(255,255,255,0.14); background: #26263c;
+      }
+      .disc-fallback {
+        position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1;
+        transform: translate(-50%, -50%); border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, var(--purple), var(--blue) 70%);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .spindle {
+        position: absolute; left: 50%; top: 50%; width: 13px; height: 13px; border-radius: 50%;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(circle at 35% 30%, #fff, #9a97b8 60%, #55536e);
+        box-shadow: 0 1px 5px rgba(0,0,0,0.7); z-index: 2;
+      }
+      .tonearm {
+        position: absolute; top: -2%; right: -3%; width: 46%; height: 46%;
+        transform-origin: 82% 14%; transform: rotate(6deg); transition: transform 1.1s cubic-bezier(.6,.05,.3,1);
+        pointer-events: none; z-index: 3;
+      }
+      body.is-playing .tonearm { transform: rotate(31deg); }
+      .tonearm .pivot {
+        position: absolute; top: 2%; right: 6%; width: 21%; aspect-ratio: 1; border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #4a4a66, #17171f 70%);
+        border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+      }
+      .tonearm .rod {
+        position: absolute; top: 9%; right: 14.5%; width: 3.2%; height: 88%; border-radius: 99px;
+        background: linear-gradient(180deg, #d8d5ea, #8f8cae);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.55);
+      }
+      .tonearm .head {
+        position: absolute; bottom: -2%; right: 9%; width: 11%; height: 15%; border-radius: 3px;
+        background: linear-gradient(160deg, var(--orange), #c85a08);
+        box-shadow: 0 3px 8px rgba(0,0,0,0.55);
+      }
+      .power-led {
+        position: absolute; left: 7%; bottom: 5%; display: flex; align-items: center; gap: 6px;
+        font-size: 9px; letter-spacing: 0.28em; color: var(--faint); z-index: 3;
+      }
+      .power-led::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #3a3852; }
+      body.is-playing .power-led::before { background: var(--orange); box-shadow: 0 0 10px var(--orange); }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      .skin-meta { text-align: center; margin-top: 20px; width: 100%; }
+      .skin-title { font-size: 19px; font-weight: 800; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .skin-artist { font-size: 13.5px; color: var(--dim); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+      .progress {
+        position: relative; width: 100%; height: 26px; margin-top: 12px; cursor: pointer;
+        display: flex; align-items: center;
+      }
+      .progress::before { content: ""; position: absolute; left: 0; right: 0; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.14); }
+      .progress-fill {
+        position: absolute; left: 0; height: 4px; border-radius: 99px; width: 0%;
+        background: linear-gradient(90deg, var(--purple), var(--blue) 55%, var(--orange));
+      }
+      .progress-knob {
+        position: absolute; width: 13px; height: 13px; border-radius: 50%; background: #fff;
+        transform: translateX(-50%); box-shadow: 0 1px 6px rgba(0,0,0,0.6); left: 0%;
+      }
+      .times { width: 100%; display: flex; justify-content: space-between; font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; margin-top: -3px; }
+
+      .controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
+      .ctl {
+        width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text);
+      }
+      .ctl svg { width: 24px; height: 24px; }
+      .ctl:active { transform: scale(0.9); }
+      .ctl.on { color: var(--orange2); }
+      .ctl.on::after { content: ""; position: absolute; }
+      .ctl-play {
+        width: 66px; height: 66px; border-radius: 50%;
+        background: linear-gradient(135deg, var(--orange), #ff9a3d);
+        color: #221003; box-shadow: 0 10px 30px rgba(255,125,31,0.42);
+      }
+      .ctl-play svg { width: 30px; height: 30px; }
+      .ctl-wrap { position: relative; display: flex; }
+      .repeat-badge {
+        position: absolute; top: 2px; right: 2px; font-size: 8.5px; font-weight: 800; color: var(--orange2);
+      }
+      .volume-row { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; color: var(--faint); }
+      .volume-row svg { width: 18px; height: 18px; flex: 0 0 auto; }
+      .volume-row input[type="range"] { flex: 1; accent-color: var(--orange); min-height: 28px; }
+
+      /* ---------- cassette skin ---------- */
+      .deck { width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; }
+      .cassette {
+        position: relative; width: 100%; aspect-ratio: 1.56; border-radius: 16px;
+        background: linear-gradient(165deg, #23233c, #12121f 55%, #0b0b16);
+        border: 1px solid rgba(255,255,255,0.12);
+        box-shadow: 0 26px 60px rgba(0,0,0,0.65), 0 0 60px rgba(61,139,255,0.14), inset 0 1px 0 rgba(255,255,255,0.10);
+        padding: 5.5% 6%;
+      }
+      .screw { position: absolute; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #55536e, #1b1b28); box-shadow: inset 0 0 2px rgba(0,0,0,0.8); }
+      .screw::after { content: ""; position: absolute; left: 50%; top: 1.5px; bottom: 1.5px; width: 1.6px; background: rgba(0,0,0,0.65); transform: translateX(-50%) rotate(38deg); }
+      .screw.tl { top: 8px; left: 8px; } .screw.tr { top: 8px; right: 8px; }
+      .screw.bl { bottom: 8px; left: 8px; } .screw.br { bottom: 8px; right: 8px; }
+      .cassette-label {
+        position: relative; height: 100%; border-radius: 9px; overflow: hidden;
+        background: linear-gradient(180deg, #f6ecd7 0%, #f1e5cb 78%, #e7d9ba 100%);
+        color: #2b2540; padding: 4.5% 5.5% 5%;
+        display: flex; flex-direction: column;
+        box-shadow: inset 0 0 0 1px rgba(90,70,30,0.18);
+      }
+      .cassette-label::before {
+        content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px;
+        background: linear-gradient(90deg, var(--purple), var(--blue) 45%, var(--orange));
+      }
+      .label-top { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; }
+      .side-badge {
+        font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: #fff;
+        background: #2b2540; border-radius: 4px; padding: 3px 7px;
+      }
+      .label-brand { font-size: 10px; font-weight: 800; letter-spacing: 0.3em; color: #8a7c5c; }
+      .label-title {
+        font-family: "Yomogi", cursive; font-size: clamp(19px, 5.6vw, 27px); line-height: 1.25;
+        margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #241d3a;
+      }
+      .label-artist {
+        font-family: "Yomogi", cursive; font-size: clamp(14px, 4vw, 19px); color: #5d5474;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .window {
+        margin-top: auto; background: linear-gradient(180deg, #191924, #0c0c14);
+        border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 8px;
+        box-shadow: inset 0 2px 10px rgba(0,0,0,0.85), inset 0 0 0 1px rgba(255,255,255,0.07);
+      }
+      .reel { width: 27%; max-width: 92px; aspect-ratio: 1; flex: 0 0 auto; }
+      .reel .tape-pack { fill: #241a12; stroke: #3a2a1a; stroke-width: 1; }
+      .reel .hub { fill: #d9d4c5; }
+      .reel .spoke { stroke: #8f8a7a; stroke-width: 5; stroke-linecap: round; }
+      .reel .axle { fill: #55534e; }
+      .rotor { transform-box: view-box; transform-origin: center; animation: spin 2.6s linear infinite; animation-play-state: paused; }
+      body.is-playing .rotor { animation-play-state: running; }
+      .tape-band { flex: 1; height: 5px; border-radius: 99px; background: linear-gradient(180deg, #3a2a1a, #241a12); box-shadow: 0 1px 0 rgba(255,255,255,0.06); }
+      .counter-row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+      .counter-label { font-size: 9.5px; font-weight: 800; letter-spacing: 0.3em; color: #8a7c5c; }
+      .counter {
+        font-family: ui-monospace, "Courier New", monospace; font-size: 15px; font-weight: 700;
+        background: #14101f; color: var(--orange2); border-radius: 5px; padding: 2px 9px; letter-spacing: 0.32em;
+      }
+      .deck-buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; width: 100%; margin-top: 16px; }
+      .deck-btn {
+        border-radius: 10px; padding: 9px 2px 7px; min-height: 52px;
+        background: linear-gradient(180deg, #2b2b47, #17172a);
+        border: 1px solid rgba(255,255,255,0.12); border-bottom-width: 3px;
+        display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--text);
+      }
+      .deck-btn .glyph { font-size: 15px; line-height: 1; }
+      .deck-btn .cap { font-size: 8.5px; font-weight: 800; letter-spacing: 0.18em; color: var(--dim); }
+      .deck-btn:active { transform: translateY(2px); border-bottom-width: 1px; }
+      .deck-btn.lit { color: var(--orange2); box-shadow: 0 0 16px rgba(255,125,31,0.35); border-color: rgba(255,125,31,0.55); }
+      .deck-btn.lit .cap { color: var(--orange2); }
+
+      /* ---------- list screens ---------- */
+      .list-screen { padding: max(18px, env(safe-area-inset-top)) 16px 26px; max-width: 640px; margin: 0 auto; width: 100%; }
+      .screen-h { font-size: 21px; font-weight: 800; margin: 2px 0 4px; }
+      .screen-sub { font-size: 12.5px; color: var(--dim); line-height: 1.7; margin-bottom: 16px; }
+      .sec-h { font-size: 13px; font-weight: 800; letter-spacing: 0.14em; color: var(--dim); margin: 22px 0 10px; }
+      .sec-h:first-of-type { margin-top: 6px; }
+      .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (min-width: 560px) { .card-grid { grid-template-columns: repeat(3, 1fr); } }
+      .pl-card {
+        background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+        text-align: left; padding: 0; width: 100%;
+      }
+      .pl-card:active { transform: scale(0.97); }
+      .pl-card img, .pl-card .pl-fallback { width: 100%; aspect-ratio: 1; object-fit: cover; }
+      .pl-fallback { background: linear-gradient(140deg, var(--purple), var(--blue)); display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; color: rgba(255,255,255,0.85); }
+      .pl-meta { padding: 10px 12px 12px; }
+      .pl-name { font-size: 13.5px; font-weight: 700; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .pl-sub { font-size: 11px; color: var(--faint); margin-top: 3px; }
+      .artist-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .artist-card { background: none; padding: 0; text-align: center; }
+      .artist-card img, .artist-card .pl-fallback { width: 100%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
+      .artist-card .a-name { font-size: 12px; font-weight: 700; margin-top: 7px; line-height: 1.35; }
+      .artist-card:active { transform: scale(0.95); }
+
+      .set-card {
+        position: relative; width: 100%; text-align: left; border-radius: 18px; overflow: hidden;
+        padding: 18px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.14); min-height: 96px;
+        display: flex; flex-direction: column; justify-content: flex-end;
+      }
+      .set-card:active { transform: scale(0.98); }
+      .set-name { font-size: 19px; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,0.45); }
+      .set-desc { font-size: 12px; color: rgba(255,255,255,0.82); margin-top: 3px; text-shadow: 0 1px 6px rgba(0,0,0,0.5); }
+      .set-play {
+        position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; border-radius: 50%;
+        background: rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; color: #fff;
+      }
+      .set-play svg { width: 17px; height: 17px; }
+
+      .track-row {
+        display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+        padding: 9px 6px; border-radius: 12px; min-height: 56px;
+      }
+      .track-row:active { background: rgba(255,255,255,0.06); }
+      .track-row img, .track-row .t-fallback { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; flex: 0 0 auto; }
+      .t-fallback { background: linear-gradient(140deg, var(--purple), var(--blue)); }
+      .track-row .t-main { flex: 1; min-width: 0; }
+      .track-row .t-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .track-row .t-artist { font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+      .track-row .t-dur { font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+      .track-row.now { background: rgba(255,125,31,0.10); }
+      .track-row.now .t-name { color: var(--orange2); }
+      .back-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--orange2); font-weight: 700; font-size: 13.5px; padding: 8px 4px; margin-bottom: 6px; }
+      .empty-note { color: var(--faint); font-size: 13px; line-height: 1.8; padding: 18px 4px; }
+      .loading-note { color: var(--dim); font-size: 13px; padding: 18px 4px; display: flex; gap: 10px; align-items: center; }
+      .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); border-top-color: var(--orange); animation: spin 0.8s linear infinite; flex: 0 0 auto; }
+
+      /* ---------- sheets ---------- */
+      .sheet-backdrop {
+        position: fixed; inset: 0; background: rgba(3,3,8,0.66); z-index: 40;
+        opacity: 0; pointer-events: none; transition: opacity .25s;
+      }
+      .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+      .sheet {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 41;
+        background: #14142a; border-radius: 22px 22px 0 0; border-top: 1px solid var(--line);
+        padding: 18px 18px calc(20px + env(safe-area-inset-bottom));
+        transform: translateY(105%); transition: transform .3s cubic-bezier(.5,.8,.3,1);
+        max-height: 82dvh; overflow-y: auto; max-width: 560px; margin: 0 auto;
+      }
+      .sheet.open { transform: translateY(0); }
+      .sheet-h { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+      .sheet-sub { font-size: 12px; color: var(--dim); line-height: 1.7; margin-bottom: 12px; }
+      .device-row {
+        display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+        padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.04); margin-bottom: 8px; min-height: 52px;
+      }
+      .device-row .d-name { font-size: 14px; font-weight: 700; }
+      .device-row .d-type { font-size: 11px; color: var(--faint); }
+      .device-row .d-active { margin-left: auto; font-size: 11px; font-weight: 800; color: var(--orange2); white-space: nowrap; }
+      .sheet .btn { width: 100%; margin-top: 8px; }
+      .btn-danger { color: #ffb3bd; border-color: rgba(255,93,115,0.4); background: rgba(255,93,115,0.08); }
+
+      #toast {
+        position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);
+        transform: translateX(-50%) translateY(16px); z-index: 60;
+        background: #1e1e36; border: 1px solid var(--line); color: var(--text);
+        font-size: 13px; line-height: 1.55; padding: 11px 16px; border-radius: 12px;
+        max-width: min(88vw, 420px); text-align: center;
+        opacity: 0; pointer-events: none; transition: all .3s; box-shadow: 0 14px 40px rgba(0,0,0,0.55);
+      }
+      #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .disc, .rotor, .spinner { animation-duration: 60s; }
+        .skin, .sheet, .sheet-backdrop { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-glow"></div>
+
+    <!-- ============ SETUP / LOGIN ============ -->
+    <section id="view-setup">
+      <div class="setup-inner">
+        <!-- auth error (Spotify's raw error, shown verbatim) -->
+        <div class="auth-error" id="auth-error" hidden>
+          <div class="auth-error-title">Spotifyからエラーが返ってきました</div>
+          <div class="auth-error-code" id="auth-error-code"></div>
+          <div class="auth-error-desc" id="auth-error-desc"></div>
+        </div>
+        <!-- client id setup -->
+        <div id="setup-step-client">
+          <div class="setup-kicker">SPOTIFY SKIN PLAYER</div>
+          <h1 class="setup-title">Spotify本体に被せる、<br />本物のスキン。</h1>
+          <p class="setup-lead">このプレイヤーはSpotifyの公式APIに直接つながります。再生・次へ・前へは押した瞬間にSpotifyへ届くので、本体と同じ感覚で操作できます。最初に1回だけ、Spotify開発者ダッシュボードでアプリ登録をしてClient IDを入れてください。</p>
+          <div class="setup-card">
+            <div class="setup-step">
+              <div class="step-num">1</div>
+              <div class="step-body">
+                <div class="step-title">開発者ダッシュボードでアプリを作る</div>
+                <div class="step-desc">Spotify Developer Dashboardでアプリを新規作成し、「Redirect URI」に下のURLをそのまま登録してください。</div>
+                <div class="uri-box" id="redirect-uri-box">…</div>
+                <div class="row-btns">
+                  <a class="btn" href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">ダッシュボードを開く</a>
+                </div>
+              </div>
+            </div>
+            <div class="setup-step">
+              <div class="step-num">2</div>
+              <div class="step-body">
+                <div class="step-title">Client IDを貼り付ける</div>
+                <div class="step-desc">作ったアプリの「Client ID」をここに入力。秘密鍵（Client Secret）は不要です。</div>
+                <div style="margin-top:10px">
+                  <input class="text-input" id="input-client-id" type="text" placeholder="Client ID（32文字の英数字）" autocomplete="off" spellcheck="false" />
+                </div>
+                <div class="row-btns">
+                  <button class="btn btn-primary" id="btn-save-client" type="button">保存してログインへ</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="setup-note">Client IDとログイン情報はこの端末のブラウザ内にだけ保存されます。再生コントロールにはSpotify Premiumが必要です。</p>
+        </div>
+
+        <!-- login -->
+        <div id="setup-step-login" hidden>
+          <div class="login-mark" aria-hidden="true"></div>
+          <h1 class="setup-title center">Spotifyとつなぐ</h1>
+          <p class="setup-lead center">ログインすると、この画面がそのままSpotifyのプレイヤーになります。盤やカセットは見た目だけ、中身は本物のSpotifyです。</p>
+          <button class="btn btn-spotify" id="btn-login" type="button">Spotifyでログイン</button>
+          <div class="row-btns" style="justify-content:center; margin-top:16px">
+            <button class="btn btn-ghost" id="btn-change-client" type="button">Client IDを変更する</button>
+          </div>
+          <p class="setup-note center">認可画面で許可すると、このページに戻ってきます。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MAIN ============ -->
+    <div id="view-main" hidden>
+      <main id="screens">
+        <!-- PLAYER -->
+        <section class="screen screen-player" id="tab-player">
+          <div class="player-top">
+            <div class="skin-id">
+              <span class="skin-name" id="skin-name">VINYL SKIN</span>
+              <div class="dots">
+                <button class="dot active" id="dot-0" type="button" aria-label="レコード盤スキン"></button>
+                <button class="dot" id="dot-1" type="button" aria-label="カセットスキン"></button>
+              </div>
+            </div>
+            <div class="player-tools">
+              <button class="icon-btn" id="btn-device" type="button" aria-label="再生デバイスを選ぶ">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2"/><path d="M9 20.5h6M12 17v3.5"/></svg>
+              </button>
+              <button class="icon-btn" id="btn-settings" type="button" aria-label="設定">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="device-notice" id="device-notice" hidden>
+            <span>再生中のデバイスがありません。Spotifyアプリで何か再生してから戻ってきてください。</span>
+            <button id="btn-notice-device" type="button">デバイス選択</button>
+          </div>
+
+          <div id="stage">
+            <!-- VINYL SKIN -->
+            <div class="skin active" id="skin-vinyl">
+              <div class="turntable">
+                <div class="platter-wrap">
+                  <div class="platter"></div>
+                  <div class="disc">
+                    <div class="disc-fallback" id="disc-fallback">
+                      <svg width="34" height="34" viewBox="0 0 24 24" fill="rgba(255,255,255,0.9)"><path d="M9 18.5a3 3 0 1 1-2-2.83V5.2c0-.4.26-.76.64-.9l10-2.86A1 1 0 0 1 19.5 2.4v11.6a3 3 0 1 1-2-2.83V6.31L9 8.74v9.76z"/></svg>
+                    </div>
+                    <img class="disc-art" id="disc-art" alt="アルバムアート" hidden />
+                    <div class="spindle"></div>
+                  </div>
+                  <div class="tonearm" aria-hidden="true">
+                    <div class="rod"></div>
+                    <div class="pivot"></div>
+                    <div class="head"></div>
+                  </div>
+                  <div class="power-led">POWER</div>
+                </div>
+                <div class="skin-meta">
+                  <div class="skin-title" data-title>曲が流れていません</div>
+                  <div class="skin-artist" data-artist>Spotifyで再生を始めると表示されます</div>
+                </div>
+                <div class="progress" data-progress>
+                  <div class="progress-fill"></div>
+                  <div class="progress-knob"></div>
+                </div>
+                <div class="times"><span data-cur>0:00</span><span data-dur>0:00</span></div>
+                <div class="controls">
+                  <button class="ctl" id="v-shuffle" type="button" aria-label="シャッフル">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3.5h4.5V8M4 20 20 3.5M20 16.5v4H15.5M14.5 14.5 20 20M4 4l5.5 5.5"/></svg>
+                  </button>
+                  <button class="ctl" id="v-prev" type="button" aria-label="前へ">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4.4" y="5" width="2.3" height="14" rx="1.1"/><path d="M18.2 5.4v13.2a.95.95 0 0 1-1.47.79L8.35 12.8a1.1 1.1 0 0 1 0-1.6l8.38-6.59a.95.95 0 0 1 1.47.79z"/></svg>
+                  </button>
+                  <button class="ctl ctl-play" id="v-play" type="button" aria-label="再生・停止">
+                    <svg id="ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
+                    <svg id="ic-pause" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M7 5a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 7 19a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 7 5zm10 0a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 17 19a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 17 5z"/></svg>
+                  </button>
+                  <button class="ctl" id="v-next" type="button" aria-label="次へ">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><rect x="17.3" y="5" width="2.3" height="14" rx="1.1"/><path d="M5.8 5.4v13.2a.95.95 0 0 0 1.47.79l8.38-6.59a1.1 1.1 0 0 0 0-1.6L7.27 4.61a.95.95 0 0 0-1.47.79z"/></svg>
+                  </button>
+                  <span class="ctl-wrap">
+                    <button class="ctl" id="v-repeat" type="button" aria-label="リピート">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5l-4 4M3 12.5v-1a5 5 0 0 1 5-5h13M7 21.5 3 17.5l4-4M21 11.5v1a5 5 0 0 1-5 5H3"/></svg>
+                    </button>
+                    <span class="repeat-badge" id="repeat-badge" hidden>1</span>
+                  </span>
+                </div>
+                <div class="volume-row">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19zM15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+                  <input type="range" id="volume" min="0" max="100" value="50" aria-label="音量" />
+                </div>
+              </div>
+            </div>
+
+            <!-- CASSETTE SKIN -->
+            <div class="skin" id="skin-cassette">
+              <div class="deck">
+                <div class="cassette">
+                  <div class="screw tl"></div><div class="screw tr"></div>
+                  <div class="screw bl"></div><div class="screw br"></div>
+                  <div class="cassette-label">
+                    <div class="label-top">
+                      <span class="side-badge">SIDE A</span>
+                      <span class="label-brand">NON CHROME 90</span>
+                    </div>
+                    <div class="label-title" data-title>曲が流れていません</div>
+                    <div class="label-artist" data-artist>Spotifyで再生を始めると表示されます</div>
+                    <div class="window">
+                      <svg class="reel" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle class="tape-pack" id="pack-l" cx="50" cy="50" r="42"></circle>
+                        <g class="rotor">
+                          <circle class="hub" cx="50" cy="50" r="17"></circle>
+                          <line class="spoke" x1="50" y1="50" x2="50" y2="35"></line>
+                          <line class="spoke" x1="50" y1="50" x2="63" y2="57.5"></line>
+                          <line class="spoke" x1="50" y1="50" x2="37" y2="57.5"></line>
+                        </g>
+                        <circle class="axle" cx="50" cy="50" r="4.5"></circle>
+                      </svg>
+                      <div class="tape-band"></div>
+                      <svg class="reel" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle class="tape-pack" id="pack-r" cx="50" cy="50" r="20"></circle>
+                        <g class="rotor">
+                          <circle class="hub" cx="50" cy="50" r="17"></circle>
+                          <line class="spoke" x1="50" y1="50" x2="50" y2="35"></line>
+                          <line class="spoke" x1="50" y1="50" x2="63" y2="57.5"></line>
+                          <line class="spoke" x1="50" y1="50" x2="37" y2="57.5"></line>
+                        </g>
+                        <circle class="axle" cx="50" cy="50" r="4.5"></circle>
+                      </svg>
+                    </div>
+                    <div class="counter-row">
+                      <span class="counter-label">COUNTER</span>
+                      <span class="counter" id="tape-counter">000</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="progress" data-progress>
+                  <div class="progress-fill"></div>
+                  <div class="progress-knob"></div>
+                </div>
+                <div class="times"><span data-cur>0:00</span><span data-dur>0:00</span></div>
+                <div class="deck-buttons">
+                  <button class="deck-btn" id="c-prev" type="button"><span class="glyph">◂◂</span><span class="cap">REW</span></button>
+                  <button class="deck-btn" id="c-play" type="button"><span class="glyph">▶</span><span class="cap">PLAY</span></button>
+                  <button class="deck-btn" id="c-pause" type="button"><span class="glyph">❚❚</span><span class="cap">PAUSE</span></button>
+                  <button class="deck-btn" id="c-stop" type="button"><span class="glyph">■</span><span class="cap">STOP</span></button>
+                  <button class="deck-btn" id="c-next" type="button"><span class="glyph">▸▸</span><span class="cap">FF</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SHELF -->
+        <section class="screen" id="tab-shelf" hidden>
+          <div class="list-screen" id="shelf-main">
+            <h2 class="screen-h">棚</h2>
+            <p class="screen-sub">タップしたプレイリスト・アーティストが、そのままSpotifyで鳴り始めます。</p>
+            <div class="sec-h">アーティスト棚</div>
+            <div class="artist-row" id="artist-row">
+              <div class="loading-note"><div class="spinner"></div>読み込み中…</div>
+            </div>
+            <div class="sec-h">マイプレイリスト</div>
+            <div class="card-grid" id="playlist-grid">
+              <div class="loading-note"><div class="spinner"></div>読み込み中…</div>
+            </div>
+          </div>
+          <div class="list-screen" id="shelf-tracks" hidden>
+            <button class="back-btn" id="btn-tracks-back" type="button">‹ 棚に戻る</button>
+            <h2 class="screen-h" id="tracks-artist-name">アーティスト</h2>
+            <p class="screen-sub">アルバム収録曲リスト。タップした曲から順に流れます。</p>
+            <div id="tracks-list"></div>
+          </div>
+        </section>
+
+        <!-- SETS -->
+        <section class="screen" id="tab-set" hidden>
+          <div class="list-screen">
+            <h2 class="screen-h">気分セット</h2>
+            <p class="screen-sub">のんちゃんのSpotifyプレイリスト。カードをタップすると即再生が始まります。</p>
+            <div id="set-list"></div>
+          </div>
+        </section>
+
+        <!-- QUEUE -->
+        <section class="screen" id="tab-queue" hidden>
+          <div class="list-screen">
+            <h2 class="screen-h">キュー</h2>
+            <p class="screen-sub">Spotify側の「次に聴く」リストです。</p>
+            <div class="sec-h">再生中</div>
+            <div id="queue-now"></div>
+            <div class="sec-h">次に聴く</div>
+            <div id="queue-list"></div>
+            <button class="btn" id="btn-queue-refresh" type="button" style="width:100%; margin-top:14px">キューを更新</button>
+          </div>
+        </section>
+      </main>
+
+      <nav id="tabbar">
+        <button class="tab-btn active" data-tab="player" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+          プレイヤー
+        </button>
+        <button class="tab-btn" data-tab="shelf" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M20 18H6.5A2.5 2.5 0 0 0 4 20.5"/></svg>
+          棚
+        </button>
+        <button class="tab-btn" data-tab="set" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18.5a3 3 0 1 1-2-2.83V5.2c0-.4.26-.76.64-.9l10-2.86A1 1 0 0 1 19.5 2.4v11.6a3 3 0 1 1-2-2.83V6.31L9 8.74z"/></svg>
+          セット
+        </button>
+        <button class="tab-btn" data-tab="queue" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h13M4 12h13M4 18h9"/><path d="M19.5 15.5v6l4.5-3z" fill="currentColor" stroke="none" transform="scale(0.85) translate(3.4,2.6)"/></svg>
+          キュー
+        </button>
+      </nav>
+    </div>
+
+    <!-- DEVICE SHEET -->
+    <div class="sheet-backdrop" id="sheet-backdrop"></div>
+    <div class="sheet" id="sheet-device" role="dialog" aria-label="再生デバイス">
+      <div class="sheet-h">再生デバイス</div>
+      <p class="sheet-sub">音を出す先を選んでください。選ぶとそのデバイスで再生が続きます。</p>
+      <div id="device-list"></div>
+      <button class="btn" id="btn-device-refresh" type="button">デバイスを再読み込み</button>
+      <button class="btn btn-ghost" data-close-sheet type="button">閉じる</button>
+    </div>
+
+    <!-- SETTINGS SHEET -->
+    <div class="sheet" id="sheet-settings" role="dialog" aria-label="設定">
+      <div class="sheet-h">設定</div>
+      <p class="sheet-sub">Spotify連携の設定です。</p>
+      <span class="field-label">CLIENT ID</span>
+      <input class="text-input" id="input-client-id-settings" type="text" autocomplete="off" spellcheck="false" />
+      <span class="field-label" style="margin-top:16px">リダイレクトURI（ダッシュボード登録用）</span>
+      <div class="uri-box" id="redirect-uri-box-2">…</div>
+      <button class="btn" id="btn-save-settings" type="button">Client IDを保存</button>
+      <button class="btn btn-danger" id="btn-logout" type="button">ログアウト（連携を解除）</button>
+      <button class="btn btn-ghost" data-close-sheet type="button">閉じる</button>
+    </div>
+
+    <div id="toast" role="status"></div>
+
+    <script>
+    (function () {
+      'use strict';
+
+      var API = 'https://api.spotify.com/v1';
+      var TOKEN_URL = 'https://accounts.spotify.com/api/token';
+      var AUTH_URL = 'https://accounts.spotify.com/authorize';
+      var SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-library-read playlist-read-private streaming user-read-private user-read-email';
+      var LS = {
+        cid: 'skinplayer_client_id',
+        at: 'skinplayer_access_token',
+        rt: 'skinplayer_refresh_token',
+        exp: 'skinplayer_expires_at',
+        ver: 'skinplayer_code_verifier',
+        skin: 'skinplayer_skin'
+      };
+      var ARTISTS = [
+        { id: '726WiFmWkohzodUxK3XjHX', name: '星街すいせい' },
+        { id: '6mEQK9m2krja6X1cfsAjfl', name: 'Ado' },
+        { id: '0LOK81e9H5lr61HlGGHqwA', name: 'XG' },
+        { id: '5eOzdoFyAe6ugv5bhf1wQr', name: 'Chevon' },
+        { id: '1ZNbVSp7OXMnTNXJ3MmGUH', name: 'Cloudy' },
+        { id: '0RFzlsPSCSgKapPUDwAgtK', name: 'CROWN HEAD' }
+      ];
+      var SETS = [
+        { id: '7ypuNDJB9ebdEdM6z4CWBV', name: '朝の出社セット', desc: '平日の朝、通勤のお供に上げる10曲。', grad: 'linear-gradient(120deg,#2f6bff,#7c5cff 60%,#b45cff)' },
+        { id: '6LsueZTqoW1hNIqRdUSVZI', name: '雨の日セット', desc: '雨の日に沈む、しっとり8曲。', grad: 'linear-gradient(120deg,#27356b,#4a6fb5 60%,#6f87b8)' },
+        { id: '2c6q7VRLK5LwIQNigCBZdq', name: '気合いセット', desc: '気合いを入れたい時の10曲。', grad: 'linear-gradient(120deg,#ff7d1f,#ff3d68 65%,#a81e5a)' },
+        { id: '369fMAq7FZ2AulDsJ9xnTY', name: 'しっとりセット', desc: '夜に静かに聴く8曲。', grad: 'linear-gradient(120deg,#3a2a72,#241d4d 60%,#12122b)' },
+        { id: '1DzJquMPM6itufOCoHGAmo', name: '休日お出かけセット', desc: '休日のドライブ・お出かけに8曲。', grad: 'linear-gradient(120deg,#ffa53d,#ff7d5e 60%,#e04e7a)' }
+      ];
+
+      function $(id) { return document.getElementById(id); }
+      function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+      var toastTimer = null;
+      function toast(msg) {
+        var t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3600);
+      }
+      function fmt(ms) {
+        if (!ms || ms < 0) ms = 0;
+        var s = Math.floor(ms / 1000);
+        return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+      }
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      /* ================= AUTH (PKCE) ================= */
+      function redirectUri() { return location.origin + location.pathname; }
+      function getClientId() { return (localStorage.getItem(LS.cid) || '').trim(); }
+
+      function randomString(len) {
+        var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+        var arr = new Uint8Array(len);
+        crypto.getRandomValues(arr);
+        var out = '';
+        for (var i = 0; i < len; i++) out += chars[arr[i] % chars.length];
+        return out;
+      }
+      function base64Url(bytes) {
+        var bin = '';
+        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+      function sha256(str) {
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function (buf) {
+          return base64Url(new Uint8Array(buf));
+        });
+      }
+      function saveTokens(data) {
+        if (data.access_token) localStorage.setItem(LS.at, data.access_token);
+        if (data.refresh_token) localStorage.setItem(LS.rt, data.refresh_token);
+        var exp = Date.now() + (data.expires_in ? data.expires_in * 1000 : 3600000);
+        localStorage.setItem(LS.exp, String(exp));
+      }
+      function clearTokens() {
+        localStorage.removeItem(LS.at);
+        localStorage.removeItem(LS.rt);
+        localStorage.removeItem(LS.exp);
+      }
+      function tokenRequest(params) {
+        return fetch(TOKEN_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(params).toString()
+        }).then(function (res) {
+          return res.json().then(function (data) {
+            if (!res.ok) {
+              var e = new Error('token');
+              e.status = res.status;
+              e.spotifyError = data && data.error ? String(data.error) : '';
+              e.spotifyErrorDescription = data && data.error_description ? String(data.error_description) : '';
+              throw e;
+            }
+            return data;
+          });
+        });
+      }
+      function refreshAccessToken() {
+        var rt = localStorage.getItem(LS.rt);
+        if (!rt || !getClientId()) return Promise.resolve(null);
+        return tokenRequest({
+          grant_type: 'refresh_token',
+          refresh_token: rt,
+          client_id: getClientId()
+        }).then(function (data) {
+          saveTokens(data);
+          return data.access_token;
+        }).catch(function () {
+          clearTokens();
+          leaveApp();
+          showSetup('login');
+          toast('ログインの有効期限が切れました。もう一度ログインしてください');
+          return null;
+        });
+      }
+      function ensureToken() {
+        var at = localStorage.getItem(LS.at);
+        var exp = parseInt(localStorage.getItem(LS.exp) || '0', 10);
+        if (at && Date.now() < exp - 30000) return Promise.resolve(at);
+        return refreshAccessToken();
+      }
+      function startLogin() {
+        showAuthError('', '');
+        if (!window.crypto || !crypto.subtle) {
+          toast('この環境ではログインできません（HTTPS接続が必要です）');
+          return;
+        }
+        var verifier = randomString(64);
+        localStorage.setItem(LS.ver, verifier);
+        sha256(verifier).then(function (challenge) {
+          var params = new URLSearchParams({
+            response_type: 'code',
+            client_id: getClientId(),
+            scope: SCOPES,
+            redirect_uri: redirectUri(),
+            code_challenge_method: 'S256',
+            code_challenge: challenge
+          });
+          location.href = AUTH_URL + '?' + params.toString();
+        });
+      }
+      function exchangeCode(code) {
+        var verifier = localStorage.getItem(LS.ver) || '';
+        return tokenRequest({
+          grant_type: 'authorization_code',
+          code: code,
+          redirect_uri: redirectUri(),
+          client_id: getClientId(),
+          code_verifier: verifier
+        }).then(function (data) {
+          saveTokens(data);
+          localStorage.removeItem(LS.ver);
+        });
+      }
+
+      /* ================= API ================= */
+      function api(path, opts) {
+        opts = opts || {};
+        var method = opts.method || 'GET';
+        function doFetch(token) {
+          return fetch(API + path, {
+            method: method,
+            headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: opts.body ? JSON.stringify(opts.body) : undefined
+          });
+        }
+        return ensureToken().then(function (token) {
+          if (!token) { var e0 = new Error('noauth'); e0.status = 401; throw e0; }
+          return doFetch(token).then(function (res) {
+            if (res.status === 401) {
+              return refreshAccessToken().then(function (t2) {
+                if (!t2) { var e1 = new Error('noauth'); e1.status = 401; throw e1; }
+                return doFetch(t2);
+              });
+            }
+            return res;
+          });
+        }).then(function (res) {
+          if (res.status === 204) return null;
+          if (!res.ok) { var e = new Error('api'); e.status = res.status; throw e; }
+          return res.text().then(function (txt) { return txt ? JSON.parse(txt) : null; });
+        });
+      }
+      function friendlyError(e) {
+        var s = e && e.status;
+        if (s === 403) toast('この操作にはSpotify Premiumが必要です');
+        else if (s === 404) toast('再生先のデバイスが見つかりません。Spotifyアプリで何か再生してから試してください');
+        else if (s === 429) toast('リクエストが多すぎます。少し待ってから試してください');
+        else if (s === 401) toast('ログインし直してください');
+        else toast('通信に失敗しました。接続を確認して、もう一度試してください');
+      }
+
+      /* ================= PLAYER STATE ================= */
+      var state = {
+        has: false,
+        trackId: null,
+        title: '',
+        artist: '',
+        art: '',
+        isPlaying: false,
+        progressMs: 0,
+        durationMs: 0,
+        fetchedAt: 0,
+        deviceId: null,
+        deviceName: '',
+        volume: null,
+        shuffle: false,
+        repeat: 'off'
+      };
+      var pollTimer = null;
+      var endFetchArmed = true;
+
+      function currentProgress() {
+        var p = state.progressMs;
+        if (state.isPlaying) p += Date.now() - state.fetchedAt;
+        if (state.durationMs > 0) p = Math.min(p, state.durationMs);
+        return Math.max(0, p);
+      }
+
+      function fetchPlayer() {
+        return api('/me/player').then(function (data) {
+          if (!data || !data.item) {
+            state.has = false;
+            state.trackId = null;
+            state.isPlaying = false;
+            state.deviceId = data && data.device ? data.device.id : null;
+            renderPlayer(true);
+            return;
+          }
+          var item = data.item;
+          state.has = true;
+          state.isPlaying = !!data.is_playing;
+          state.progressMs = data.progress_ms || 0;
+          state.durationMs = item.duration_ms || 0;
+          state.fetchedAt = Date.now();
+          state.shuffle = !!data.shuffle_state;
+          state.repeat = data.repeat_state || 'off';
+          if (data.device) {
+            state.deviceId = data.device.id;
+            state.deviceName = data.device.name || '';
+            state.volume = data.device.volume_percent;
+          }
+          if (item.id !== state.trackId) {
+            state.trackId = item.id;
+            state.title = item.name || '';
+            state.artist = (item.artists || []).map(function (a) { return a.name; }).join(', ');
+            var imgs = (item.album && item.album.images) || [];
+            state.art = imgs.length ? (imgs[1] || imgs[0]).url : '';
+            endFetchArmed = true;
+          }
+          renderPlayer(false);
+        }).catch(function () { /* 次のポーリングで回復 */ });
+      }
+
+      function renderPlayer(forceMeta) {
+        document.body.classList.toggle('is-playing', state.isPlaying);
+        $('device-notice').hidden = !!state.deviceId;
+        if (forceMeta || state.trackId !== renderPlayer._lastId) {
+          renderPlayer._lastId = state.trackId;
+          var title = state.has ? state.title : '曲が流れていません';
+          var artist = state.has ? state.artist : 'Spotifyで再生を始めると表示されます';
+          $$('[data-title]').forEach(function (el) { el.textContent = title; });
+          $$('[data-artist]').forEach(function (el) { el.textContent = artist; });
+          var art = $('disc-art');
+          if (state.has && state.art) {
+            art.src = state.art;
+            art.hidden = false;
+            $('disc-fallback').style.display = 'none';
+          } else {
+            art.hidden = true;
+            $('disc-fallback').style.display = '';
+          }
+          $$('[data-dur]').forEach(function (el) { el.textContent = fmt(state.durationMs); });
+        }
+        $('ic-play').hidden = state.isPlaying;
+        $('ic-pause').hidden = !state.isPlaying;
+        $('c-play').classList.toggle('lit', state.isPlaying);
+        $('c-pause').classList.toggle('lit', !state.isPlaying && state.has);
+        $('v-shuffle').classList.toggle('on', state.shuffle);
+        $('v-repeat').classList.toggle('on', state.repeat !== 'off');
+        $('repeat-badge').hidden = state.repeat !== 'track';
+        var vol = $('volume');
+        if (state.volume != null && document.activeElement !== vol) vol.value = state.volume;
+        tickProgress();
+      }
+
+      function tickProgress() {
+        var p = currentProgress();
+        var ratio = state.durationMs > 0 ? p / state.durationMs : 0;
+        $$('[data-progress]').forEach(function (bar) {
+          bar.querySelector('.progress-fill').style.width = (ratio * 100) + '%';
+          bar.querySelector('.progress-knob').style.left = (ratio * 100) + '%';
+        });
+        $$('[data-cur]').forEach(function (el) { el.textContent = fmt(p); });
+        var counter = Math.min(999, Math.floor(p / 1000));
+        $('tape-counter').textContent = ('00' + counter).slice(-3);
+        var min = 19, max = 44, span = max * max - min * min;
+        var rl = Math.sqrt(min * min + span * (1 - ratio));
+        var rr = Math.sqrt(min * min + span * ratio);
+        $('pack-l').setAttribute('r', rl.toFixed(1));
+        $('pack-r').setAttribute('r', rr.toFixed(1));
+        if (state.isPlaying && state.durationMs > 0 && p >= state.durationMs - 200 && endFetchArmed) {
+          endFetchArmed = false;
+          setTimeout(fetchPlayer, 600);
+        }
+      }
+
+      /* ================= COMMANDS ================= */
+      function afterCmd() { setTimeout(fetchPlayer, 350); }
+      function sendCmd(path, method, body) {
+        return api(path, { method: method, body: body }).then(afterCmd).catch(friendlyError);
+      }
+      function deviceQuery() {
+        return state.deviceId ? '?device_id=' + encodeURIComponent(state.deviceId) : '';
+      }
+      function playWith(body) {
+        return api('/me/player/play' + deviceQuery(), { method: 'PUT', body: body || {} })
+          .then(function () { afterCmd(); })
+          .catch(function (e) {
+            if (e && e.status === 404) {
+              toast('再生先のデバイスが見つかりませんでした。デバイスを選んでください');
+              openDevices();
+            } else friendlyError(e);
+          });
+      }
+      function setPlayingUI(playing) {
+        state.progressMs = currentProgress();
+        state.fetchedAt = Date.now();
+        state.isPlaying = playing;
+        renderPlayer(false);
+      }
+      function cmdToggle() {
+        if (state.isPlaying) {
+          setPlayingUI(false);
+          sendCmd('/me/player/pause', 'PUT');
+        } else {
+          setPlayingUI(true);
+          playWith({});
+        }
+      }
+      function cmdPlay() { setPlayingUI(true); playWith({}); }
+      function cmdPause() { setPlayingUI(false); sendCmd('/me/player/pause', 'PUT'); }
+      function cmdStop() {
+        setPlayingUI(false);
+        api('/me/player/pause', { method: 'PUT' }).then(function () {
+          return api('/me/player/seek?position_ms=0', { method: 'PUT' });
+        }).then(afterCmd).catch(friendlyError);
+      }
+      function cmdNext() { sendCmd('/me/player/next', 'POST'); }
+      function cmdPrev() { sendCmd('/me/player/previous', 'POST'); }
+      function cmdSeek(ms) {
+        state.progressMs = ms;
+        state.fetchedAt = Date.now();
+        tickProgress();
+        sendCmd('/me/player/seek?position_ms=' + Math.round(ms), 'PUT');
+      }
+      function cmdShuffle() {
+        var next = !state.shuffle;
+        state.shuffle = next;
+        $('v-shuffle').classList.toggle('on', next);
+        sendCmd('/me/player/shuffle?state=' + next, 'PUT');
+      }
+      function cmdRepeat() {
+        var order = { off: 'context', context: 'track', track: 'off' };
+        var next = order[state.repeat] || 'context';
+        state.repeat = next;
+        $('v-repeat').classList.toggle('on', next !== 'off');
+        $('repeat-badge').hidden = next !== 'track';
+        sendCmd('/me/player/repeat?state=' + next, 'PUT');
+      }
+      var volTimer = null;
+      function cmdVolume(v) {
+        if (volTimer) clearTimeout(volTimer);
+        volTimer = setTimeout(function () {
+          api('/me/player/volume?volume_percent=' + v, { method: 'PUT' }).catch(function () {});
+        }, 220);
+      }
+      function playContext(uri) {
+        setPlayingUI(true);
+        playWith({ context_uri: uri });
+        switchTab('player');
+      }
+      function playUris(uris, offsetUri) {
+        setPlayingUI(true);
+        var body = { uris: uris };
+        if (offsetUri) body.offset = { uri: offsetUri };
+        playWith(body);
+        switchTab('player');
+      }
+
+      /* ================= SKINS ================= */
+      var skins = [
+        { el: 'skin-vinyl', name: 'VINYL SKIN' },
+        { el: 'skin-cassette', name: 'CASSETTE SKIN' }
+      ];
+      var skinIndex = 0;
+      function setSkin(i, dir) {
+        skinIndex = (i + skins.length) % skins.length;
+        localStorage.setItem(LS.skin, String(skinIndex));
+        skins.forEach(function (s, j) {
+          var el = $(s.el);
+          var active = j === skinIndex;
+          el.classList.toggle('active', active);
+          if (active) el.classList.toggle('from-left', dir < 0);
+        });
+        $('skin-name').textContent = skins[skinIndex].name;
+        $('dot-0').classList.toggle('active', skinIndex === 0);
+        $('dot-1').classList.toggle('active', skinIndex === 1);
+      }
+
+      /* ================= TABS ================= */
+      var shelfLoaded = false;
+      function switchTab(name) {
+        $$('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
+        ['player', 'shelf', 'set', 'queue'].forEach(function (t) {
+          $('tab-' + t).hidden = t !== name;
+        });
+        if (name === 'shelf' && !shelfLoaded) { shelfLoaded = true; loadShelf(); }
+        if (name === 'queue') loadQueue();
+      }
+
+      /* ================= SHELF ================= */
+      function trackRowHtml(t, nowId) {
+        var img = t.album && t.album.images && t.album.images.length ? t.album.images[t.album.images.length - 1].url : '';
+        var artists = (t.artists || []).map(function (a) { return a.name; }).join(', ');
+        return '<button class="track-row' + (t.id === nowId ? ' now' : '') + '" type="button" data-uri="' + esc(t.uri) + '">' +
+          (img ? '<img src="' + esc(img) + '" alt="">' : '<span class="t-fallback"></span>') +
+          '<span class="t-main"><span class="t-name">' + esc(t.name) + '</span>' +
+          '<span class="t-artist" style="display:block">' + esc(artists) + '</span></span>' +
+          '<span class="t-dur">' + fmt(t.duration_ms) + '</span></button>';
+      }
+      function loadShelf() {
+        var ids = ARTISTS.map(function (a) { return a.id; }).join(',');
+        api('/artists?ids=' + ids).then(function (data) {
+          var byId = {};
+          (data.artists || []).forEach(function (a) { if (a) byId[a.id] = a; });
+          $('artist-row').innerHTML = ARTISTS.map(function (a) {
+            var full = byId[a.id];
+            var img = full && full.images && full.images.length ? full.images[full.images.length - 1].url : '';
+            return '<button class="artist-card" type="button" data-artist="' + a.id + '">' +
+              (img ? '<img src="' + esc(img) + '" alt="' + esc(a.name) + '">' : '<span class="pl-fallback">' + esc(a.name.slice(0, 1)) + '</span>') +
+              '<span class="a-name" style="display:block">' + esc(a.name) + '</span></button>';
+          }).join('');
+          $$('#artist-row .artist-card').forEach(function (card) {
+            card.addEventListener('click', function () { openArtist(card.dataset.artist); });
+          });
+        }).catch(function () {
+          $('artist-row').innerHTML = '<div class="empty-note">アーティスト棚を読み込めませんでした。</div>';
+        });
+
+        api('/me/playlists?limit=50').then(function (data) {
+          var items = (data && data.items) || [];
+          if (!items.length) {
+            $('playlist-grid').innerHTML = '<div class="empty-note">プレイリストがまだありません。</div>';
+            return;
+          }
+          $('playlist-grid').innerHTML = items.map(function (pl) {
+            var img = pl.images && pl.images.length ? pl.images[0].url : '';
+            var count = pl.tracks ? pl.tracks.total : 0;
+            return '<button class="pl-card" type="button" data-uri="' + esc(pl.uri) + '">' +
+              (img ? '<img src="' + esc(img) + '" alt="">' : '<span class="pl-fallback">♪</span>') +
+              '<span class="pl-meta" style="display:block"><span class="pl-name">' + esc(pl.name) + '</span>' +
+              '<span class="pl-sub" style="display:block">' + count + '曲</span></span></button>';
+          }).join('');
+          $$('#playlist-grid .pl-card').forEach(function (card) {
+            card.addEventListener('click', function () { playContext(card.dataset.uri); });
+          });
+        }).catch(function () {
+          $('playlist-grid').innerHTML = '<div class="empty-note">プレイリストを読み込めませんでした。</div>';
+        });
+      }
+      function openArtist(artistId) {
+        var meta = ARTISTS.filter(function (a) { return a.id === artistId; })[0];
+        $('tracks-artist-name').textContent = meta ? meta.name : 'アーティスト';
+        $('shelf-main').hidden = true;
+        $('shelf-tracks').hidden = false;
+        $('tab-shelf').scrollTop = 0;
+        $('tracks-list').innerHTML = '<div class="loading-note"><div class="spinner"></div>曲を読み込み中…</div>';
+        // 新規開発者アプリでは /artists/{id}/top-tracks が使えないため、
+        // アルバム一覧 → 各アルバムの収録曲 の経由で曲を集める（limitは10以下に抑える）
+        api('/artists/' + artistId + '/albums?include_groups=album,single&market=JP&limit=10').then(function (data) {
+          var albums = (data && data.items) || [];
+          if (!albums.length) {
+            $('tracks-list').innerHTML = '<div class="empty-note">曲が見つかりませんでした。</div>';
+            return null;
+          }
+          return Promise.all(albums.map(function (al) {
+            // 収録曲も新規アプリの上限に合わせ limit=10 で、offsetをずらしてページング取得する
+            function fetchPage(offset, acc) {
+              return api('/albums/' + al.id + '/tracks?limit=10&offset=' + offset).then(function (td) {
+                var items = (td && td.items) || [];
+                var all = acc.concat(items);
+                if (items.length < 10 || offset >= 20) return all;
+                return fetchPage(offset + 10, all);
+              }).catch(function () { return acc; });
+            }
+            return fetchPage(0, []).then(function (items) {
+              return { album: al, tracks: items };
+            });
+          }));
+        }).then(function (results) {
+          if (!results) return;
+          var seen = {};
+          var tracks = [];
+          results.forEach(function (r) {
+            r.tracks.forEach(function (t) {
+              if (!t || !t.uri) return;
+              var key = (t.name || '').toLowerCase().replace(/\s+/g, ' ').trim();
+              if (!key || seen[key]) return;
+              seen[key] = true;
+              t.album = { name: r.album.name, images: r.album.images || [] };
+              tracks.push(t);
+            });
+          });
+          tracks = tracks.slice(0, 30);
+          if (!tracks.length) {
+            $('tracks-list').innerHTML = '<div class="empty-note">曲が見つかりませんでした。</div>';
+            return;
+          }
+          var uris = tracks.map(function (t) { return t.uri; });
+          $('tracks-list').innerHTML = tracks.map(function (t) { return trackRowHtml(t, state.trackId); }).join('');
+          $$('#tracks-list .track-row').forEach(function (row) {
+            row.addEventListener('click', function () { playUris(uris, row.dataset.uri); });
+          });
+        }).catch(function () {
+          $('tracks-list').innerHTML = '<div class="empty-note">曲を読み込めませんでした。</div>';
+        });
+      }
+
+      /* ================= SETS ================= */
+      function buildSets() {
+        $('set-list').innerHTML = SETS.map(function (s) {
+          return '<button class="set-card" type="button" data-id="' + s.id + '" style="background:' + s.grad + '">' +
+            '<span class="set-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg></span>' +
+            '<span class="set-name">' + esc(s.name) + '</span>' +
+            '<span class="set-desc">' + esc(s.desc) + '</span></button>';
+        }).join('');
+        $$('#set-list .set-card').forEach(function (card) {
+          card.addEventListener('click', function () {
+            playContext('spotify:playlist:' + card.dataset.id);
+          });
+        });
+      }
+
+      /* ================= QUEUE ================= */
+      function loadQueue() {
+        $('queue-list').innerHTML = '<div class="loading-note"><div class="spinner"></div>読み込み中…</div>';
+        api('/me/player/queue').then(function (data) {
+          var now = data && data.currently_playing;
+          $('queue-now').innerHTML = now ? trackRowHtml(now, now.id) :
+            '<div class="empty-note">再生中の曲はありません。</div>';
+          var q = (data && data.queue) || [];
+          $('queue-list').innerHTML = q.length ?
+            q.map(function (t) { return trackRowHtml(t, null); }).join('') :
+            '<div class="empty-note">キューは空です。</div>';
+        }).catch(function () {
+          $('queue-now').innerHTML = '';
+          $('queue-list').innerHTML = '<div class="empty-note">キューを読み込めませんでした。再生中のデバイスがないと表示できません。</div>';
+        });
+      }
+
+      /* ================= DEVICES ================= */
+      function openSheet(id) {
+        $('sheet-backdrop').classList.add('open');
+        $(id).classList.add('open');
+      }
+      function closeSheets() {
+        $('sheet-backdrop').classList.remove('open');
+        $$('.sheet').forEach(function (s) { s.classList.remove('open'); });
+      }
+      function openDevices() {
+        openSheet('sheet-device');
+        loadDevices();
+      }
+      function loadDevices() {
+        $('device-list').innerHTML = '<div class="loading-note"><div class="spinner"></div>デバイスを探しています…</div>';
+        api('/me/player/devices').then(function (data) {
+          var devices = (data && data.devices) || [];
+          if (!devices.length) {
+            $('device-list').innerHTML = '<div class="empty-note">デバイスが見つかりません。スマホやPCでSpotifyアプリを開いて、何か再生してから戻ってきてください。</div>';
+            return;
+          }
+          $('device-list').innerHTML = devices.map(function (d) {
+            return '<button class="device-row" type="button" data-id="' + esc(d.id) + '">' +
+              '<span><span class="d-name">' + esc(d.name) + '</span><br><span class="d-type">' + esc(d.type) + '</span></span>' +
+              (d.is_active ? '<span class="d-active">再生中</span>' : '') + '</button>';
+          }).join('');
+          $$('#device-list .device-row').forEach(function (row) {
+            row.addEventListener('click', function () {
+              api('/me/player', { method: 'PUT', body: { device_ids: [row.dataset.id], play: true } })
+                .then(function () {
+                  closeSheets();
+                  toast('デバイスを切り替えました');
+                  setTimeout(fetchPlayer, 500);
+                }).catch(friendlyError);
+            });
+          });
+        }).catch(function () {
+          $('device-list').innerHTML = '<div class="empty-note">デバイスを読み込めませんでした。</div>';
+        });
+      }
+
+      /* ================= VIEW ROUTING ================= */
+      function showAuthError(error, description) {
+        var box = $('auth-error');
+        if (!error && !description) { box.hidden = true; return; }
+        $('auth-error-code').textContent = error || '';
+        var descEl = $('auth-error-desc');
+        descEl.textContent = description || '';
+        descEl.hidden = !description;
+        box.hidden = false;
+      }
+      function showSetup(step) {
+        $('view-main').hidden = true;
+        $('view-setup').hidden = false;
+        $('setup-step-client').hidden = step !== 'client';
+        $('setup-step-login').hidden = step !== 'login';
+        if (step === 'client') $('input-client-id').value = getClientId();
+      }
+      function enterApp() {
+        $('view-setup').hidden = true;
+        $('view-main').hidden = false;
+        var savedSkin = parseInt(localStorage.getItem(LS.skin) || '0', 10);
+        setSkin(isNaN(savedSkin) ? 0 : savedSkin, 1);
+        buildSets();
+        fetchPlayer();
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(fetchPlayer, 5000);
+      }
+      function leaveApp() {
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        $('view-main').hidden = true;
+      }
+      function cleanUrl() {
+        try { history.replaceState({}, '', redirectUri()); } catch (e) {}
+      }
+
+      /* ================= EVENTS ================= */
+      function bindEvents() {
+        $('btn-save-client').addEventListener('click', function () {
+          var v = $('input-client-id').value.trim();
+          if (!v) { toast('Client IDを入力してください'); return; }
+          localStorage.setItem(LS.cid, v);
+          toast('Client IDを保存しました');
+          showSetup('login');
+        });
+        $('btn-change-client').addEventListener('click', function () { showSetup('client'); });
+        $('btn-login').addEventListener('click', startLogin);
+
+        // transport
+        $('v-play').addEventListener('click', cmdToggle);
+        $('v-next').addEventListener('click', cmdNext);
+        $('v-prev').addEventListener('click', cmdPrev);
+        $('v-shuffle').addEventListener('click', cmdShuffle);
+        $('v-repeat').addEventListener('click', cmdRepeat);
+        $('c-play').addEventListener('click', cmdPlay);
+        $('c-pause').addEventListener('click', cmdPause);
+        $('c-stop').addEventListener('click', cmdStop);
+        $('c-next').addEventListener('click', cmdNext);
+        $('c-prev').addEventListener('click', cmdPrev);
+        $('volume').addEventListener('input', function () { cmdVolume(parseInt(this.value, 10)); });
+
+        // seek
+        $$('[data-progress]').forEach(function (bar) {
+          bar.addEventListener('pointerdown', function (ev) {
+            if (!state.has || !state.durationMs) return;
+            var rect = bar.getBoundingClientRect();
+            var ratio = (ev.clientX - rect.left) / rect.width;
+            ratio = Math.max(0, Math.min(1, ratio));
+            cmdSeek(ratio * state.durationMs);
+          });
+        });
+
+        // skins
+        $('dot-0').addEventListener('click', function () { setSkin(0, -1); });
+        $('dot-1').addEventListener('click', function () { setSkin(1, 1); });
+        var stage = $('stage');
+        var sx = 0, sy = 0, sTarget = null;
+        stage.addEventListener('pointerdown', function (ev) {
+          sx = ev.clientX; sy = ev.clientY; sTarget = ev.target;
+        });
+        stage.addEventListener('pointerup', function (ev) {
+          if (!sTarget) return;
+          var interactive = sTarget.closest ? sTarget.closest('button, input, [data-progress], .volume-row') : null;
+          sTarget = null;
+          if (interactive) return;
+          var dx = ev.clientX - sx, dy = ev.clientY - sy;
+          if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) setSkin(skinIndex + 1, 1);
+            else setSkin(skinIndex - 1, -1);
+          }
+        });
+
+        // tabs
+        $$('.tab-btn').forEach(function (b) {
+          b.addEventListener('click', function () { switchTab(b.dataset.tab); });
+        });
+        $('btn-tracks-back').addEventListener('click', function () {
+          $('shelf-tracks').hidden = true;
+          $('shelf-main').hidden = false;
+        });
+        $('btn-queue-refresh').addEventListener('click', loadQueue);
+
+        // devices & settings
+        $('btn-device').addEventListener('click', openDevices);
+        $('btn-notice-device').addEventListener('click', openDevices);
+        $('btn-device-refresh').addEventListener('click', loadDevices);
+        $('btn-settings').addEventListener('click', function () {
+          $('input-client-id-settings').value = getClientId();
+          openSheet('sheet-settings');
+        });
+        $('btn-save-settings').addEventListener('click', function () {
+          var v = $('input-client-id-settings').value.trim();
+          if (!v) { toast('Client IDを入力してください'); return; }
+          if (v !== getClientId()) {
+            localStorage.setItem(LS.cid, v);
+            clearTokens();
+            closeSheets();
+            leaveApp();
+            showSetup('login');
+            toast('Client IDを変更しました。もう一度ログインしてください');
+          } else {
+            closeSheets();
+            toast('保存しました');
+          }
+        });
+        $('btn-logout').addEventListener('click', function () {
+          clearTokens();
+          closeSheets();
+          leaveApp();
+          showSetup('login');
+          toast('ログアウトしました');
+        });
+        $('sheet-backdrop').addEventListener('click', closeSheets);
+        $$('[data-close-sheet]').forEach(function (b) { b.addEventListener('click', closeSheets); });
+
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden && !$('view-main').hidden) fetchPlayer();
+        });
+      }
+
+      /* ================= INIT ================= */
+      function init() {
+        var uri = redirectUri();
+        $('redirect-uri-box').textContent = uri;
+        $('redirect-uri-box-2').textContent = uri;
+        bindEvents();
+        setInterval(tickProgress, 250);
+
+        var params = new URLSearchParams(location.search);
+        var code = params.get('code');
+        var err = params.get('error');
+        var errDesc = params.get('error_description');
+        if (code) {
+          exchangeCode(code).then(function () {
+            cleanUrl();
+            enterApp();
+            toast('Spotifyとつながりました');
+          }).catch(function (e) {
+            cleanUrl();
+            showSetup(getClientId() ? 'login' : 'client');
+            if (e && (e.spotifyError || e.spotifyErrorDescription)) {
+              showAuthError(e.spotifyError, e.spotifyErrorDescription);
+            } else {
+              showAuthError('token_exchange_failed', 'トークン交換に失敗しました（HTTP ' + (e && e.status ? e.status : '不明') + '）。Client IDとリダイレクトURIを確認してください');
+            }
+            toast('ログインに失敗しました。画面に表示されたエラー内容を確認してください');
+          });
+          return;
+        }
+        if (err) {
+          cleanUrl();
+          showSetup(getClientId() ? 'login' : 'client');
+          showAuthError(err, errDesc);
+          toast('ログインに失敗しました。画面に表示されたエラー内容を確認してください');
+          return;
+        }
+        if (!getClientId()) showSetup('client');
+        else if (!localStorage.getItem(LS.rt) && !localStorage.getItem(LS.at)) showSetup('login');
+        else enterApp();
+      }
+      init();
+    })();
+    </script>
+  </body>
+</html>
